@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import StatusBadge from "./StatusBadge";
@@ -10,8 +11,8 @@ import {
   Settings,
   X,
   AlertCircle,
-  Clock,
 } from "lucide-react";
+import type { Location, Department, Alert } from "@shared/schema";
 
 interface LocationDetailProps {
   locationId: string;
@@ -19,56 +20,32 @@ interface LocationDetailProps {
 }
 
 export default function LocationDetail({ locationId, onClose }: LocationDetailProps) {
-  //todo: remove mock functionality
-  const locationData = {
-    "CGC-003": {
-      name: "Riverside Club",
-      status: "warning" as const,
-      activeStaff: "34/38",
-      laborBudget: "$5,847 / $6,200",
-      efficiency: "87.5%",
-      overtimeRisk: 5,
-      breakCompliance: "92%",
-      nextPayroll: "$18,250",
-      departments: [
-        { name: "Golf Operations", active: 18 },
-        { name: "Restaurant", active: 12 },
-        { name: "Pro Shop", active: 4 },
-      ],
-      alerts: [
-        {
-          severity: "critical" as const,
-          employee: "Jessica Martinez",
-          issue: "missed mandatory break (kitchen)",
-        },
-        {
-          severity: "warning" as const,
-          employee: "David Park",
-          issue: "overtime projection 8.2hrs (kitchen)",
-        },
-        {
-          severity: "warning" as const,
-          employee: "Lisa Thompson",
-          issue: "late return from break +15min (server)",
-        },
-      ],
-      manager: "Sarah Johnson",
-    },
-  };
+  const { data: location, isLoading: locationLoading } = useQuery<Location>({
+    queryKey: ["/api/locations", locationId],
+  });
 
-  const data = locationData[locationId as keyof typeof locationData] || {
-    name: "Location Details",
-    status: "optimal" as const,
-    activeStaff: "N/A",
-    laborBudget: "N/A",
-    efficiency: "N/A",
-    overtimeRisk: 0,
-    breakCompliance: "N/A",
-    nextPayroll: "N/A",
-    departments: [],
-    alerts: [],
-    manager: "N/A",
-  };
+  const { data: departments = [], isLoading: deptsLoading } = useQuery<Department[]>({
+    queryKey: ["/api/locations", locationId, "departments"],
+  });
+
+  const { data: alerts = [], isLoading: alertsLoading } = useQuery<Alert[]>({
+    queryKey: ["/api/locations", locationId, "alerts"],
+  });
+
+  if (locationLoading || !location) {
+    return (
+      <Card className="w-full" data-testid={`card-location-detail-${locationId}`}>
+        <CardContent className="p-6">
+          <div className="animate-pulse space-y-4">
+            <div className="h-8 bg-muted rounded-md w-1/3" />
+            <div className="h-32 bg-muted rounded-md" />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const status = location.status as "optimal" | "warning" | "critical";
 
   return (
     <Card className="w-full" data-testid={`card-location-detail-${locationId}`}>
@@ -77,11 +54,11 @@ export default function LocationDetail({ locationId, onClose }: LocationDetailPr
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
               <CardTitle className="text-lg font-semibold">
-                {locationId} - {data.name}
+                {locationId} - {location.name}
               </CardTitle>
-              <StatusBadge status={data.status} />
+              <StatusBadge status={status} />
             </div>
-            <p className="text-sm text-muted-foreground">Manager: {data.manager}</p>
+            <p className="text-sm text-muted-foreground">Manager: {location.manager}</p>
           </div>
           {onClose && (
             <Button
@@ -99,20 +76,20 @@ export default function LocationDetail({ locationId, onClose }: LocationDetailPr
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
             <p className="text-xs text-muted-foreground mb-1">Active Staff</p>
-            <p className="text-lg font-bold tabular-nums">{data.activeStaff}</p>
+            <p className="text-lg font-bold tabular-nums">{location.activeStaff}/{location.scheduledStaff}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground mb-1">Labor Budget</p>
-            <p className="text-lg font-bold tabular-nums">{data.laborBudget.split(' / ')[0]}</p>
-            <p className="text-xs text-muted-foreground">of {data.laborBudget.split(' / ')[1]}</p>
+            <p className="text-lg font-bold tabular-nums">${parseFloat(location.laborCost).toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground">of ${parseFloat(location.laborBudget).toLocaleString()}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground mb-1">Efficiency</p>
-            <p className="text-lg font-bold tabular-nums">{data.efficiency}</p>
+            <p className="text-lg font-bold tabular-nums">{location.efficiency}%</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground mb-1">Overtime Risk</p>
-            <p className="text-lg font-bold tabular-nums text-warning">{data.overtimeRisk} employees</p>
+            <p className="text-lg font-bold tabular-nums text-warning">{location.overtimeRisk} employees</p>
           </div>
         </div>
 
@@ -121,27 +98,31 @@ export default function LocationDetail({ locationId, onClose }: LocationDetailPr
             <CardTitle className="text-sm font-medium">Departments</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            {data.departments.map((dept, idx) => (
-              <div key={idx} className="flex justify-between text-sm">
-                <span className="text-muted-foreground">{dept.name}</span>
-                <span className="font-semibold tabular-nums">{dept.active} active</span>
-              </div>
-            ))}
+            {deptsLoading ? (
+              <div className="animate-pulse h-16 bg-muted rounded-md" />
+            ) : (
+              departments.map((dept) => (
+                <div key={dept.id} className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">{dept.name}</span>
+                  <span className="font-semibold tabular-nums">{dept.activeStaff} active</span>
+                </div>
+              ))
+            )}
           </CardContent>
         </Card>
 
-        {data.alerts.length > 0 && (
+        {alerts.length > 0 && (
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
                 <AlertCircle className="h-4 w-4" />
-                Active Alerts ({data.alerts.length})
+                Active Alerts ({alerts.length})
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              {data.alerts.map((alert, idx) => (
+              {alerts.map((alert) => (
                 <div
-                  key={idx}
+                  key={alert.id}
                   className={`flex items-start gap-2 p-2 rounded-md ${
                     alert.severity === "critical"
                       ? "bg-danger/10 border border-danger/20"

@@ -1,22 +1,12 @@
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Trophy, Medal, Award, Star } from "lucide-react";
-
-interface Performer {
-  id: string;
-  name: string;
-  score: number;
-  rank: number;
-}
+import type { TopPerformer } from "@shared/schema";
 
 export default function TopPerformers() {
-  //todo: remove mock functionality
-  const performers: Performer[] = [
-    { id: "CGC-007", name: "Desert Oaks", score: 97.8, rank: 1 },
-    { id: "CGC-015", name: "Lakeside", score: 96.2, rank: 2 },
-    { id: "CGC-022", name: "Pine Valley", score: 95.7, rank: 3 },
-    { id: "CGC-031", name: "Ocean View", score: 95.1, rank: 4 },
-    { id: "CGC-005", name: "Forest Hills", score: 94.8, rank: 5 },
-  ];
+  const { data: performers = [], isLoading } = useQuery<TopPerformer[]>({
+    queryKey: ["/api/analytics/top-performers"],
+  });
 
   const getRankIcon = (rank: number) => {
     switch (rank) {
@@ -32,6 +22,22 @@ export default function TopPerformers() {
         return <Star className="h-4 w-4 text-primary" />;
     }
   };
+
+  if (isLoading) {
+    return (
+      <Card data-testid="card-top-performers">
+        <CardHeader>
+          <CardTitle className="text-base font-medium flex items-center gap-2">
+            <Trophy className="h-4 w-4" />
+            Outstanding Performance
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="animate-pulse h-24 bg-muted rounded-md" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card data-testid="card-top-performers">

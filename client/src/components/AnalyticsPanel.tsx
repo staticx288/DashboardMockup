@@ -1,8 +1,25 @@
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp, TrendingDown, Target, Lightbulb } from "lucide-react";
+import type { AnalyticsMetrics } from "@shared/schema";
 
 export default function AnalyticsPanel() {
-  //todo: remove mock functionality
+  const { data: metrics, isLoading } = useQuery<AnalyticsMetrics>({
+    queryKey: ["/api/analytics/metrics"],
+  });
+
+  if (isLoading || !metrics) {
+    return (
+      <div className="space-y-4">
+        {[1, 2, 3].map((i) => (
+          <Card key={i} className="animate-pulse">
+            <CardContent className="p-6 h-48" />
+          </Card>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <Card data-testid="card-enterprise-metrics">
@@ -14,23 +31,23 @@ export default function AnalyticsPanel() {
         <CardContent className="space-y-2 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Most Efficient Region</span>
-            <span className="font-semibold">West Coast (94.7% avg)</span>
+            <span className="font-semibold">{metrics.mostEfficientRegion.name} ({metrics.mostEfficientRegion.efficiency})</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Highest Labor Investment</span>
-            <span className="font-semibold">Northeast ($54,200 daily)</span>
+            <span className="font-semibold">{metrics.highestLaborInvestment.name} ({metrics.highestLaborInvestment.amount})</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Most Overtime Risk</span>
-            <span className="font-semibold">Southeast (23 employees)</span>
+            <span className="font-semibold">{metrics.mostOvertimeRisk.name} ({metrics.mostOvertimeRisk.employees} employees)</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Best Compliance</span>
-            <span className="font-semibold">Midwest (98.7% adherence)</span>
+            <span className="font-semibold">{metrics.bestCompliance.name} ({metrics.bestCompliance.percentage})</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Fastest Growing</span>
-            <span className="font-semibold">CGC-025 Mountain Resort (+12% MoM)</span>
+            <span className="font-semibold">{metrics.fastestGrowing.name} ({metrics.fastestGrowing.growth})</span>
           </div>
         </CardContent>
       </Card>
@@ -47,7 +64,7 @@ export default function AnalyticsPanel() {
             <div className="flex-1">
               <p className="text-sm font-medium">Total Labor Investment</p>
               <p className="text-xs text-muted-foreground">
-                +4.1% vs last week ($187K → $195K projected)
+                {metrics.trends.laborInvestment.change} ({metrics.trends.laborInvestment.projection})
               </p>
             </div>
           </div>
@@ -56,7 +73,7 @@ export default function AnalyticsPanel() {
             <div className="flex-1">
               <p className="text-sm font-medium">System-wide Overtime</p>
               <p className="text-xs text-muted-foreground">
-                -12% vs last month (scheduling AI working)
+                {metrics.trends.overtime.change} ({metrics.trends.overtime.note})
               </p>
             </div>
           </div>
@@ -65,7 +82,7 @@ export default function AnalyticsPanel() {
             <div className="flex-1">
               <p className="text-sm font-medium">Average Staff Utilization</p>
               <p className="text-xs text-muted-foreground">
-                92.8% (enterprise target: 90-95%)
+                {metrics.trends.staffUtilization.current} ({metrics.trends.staffUtilization.target})
               </p>
             </div>
           </div>
@@ -74,7 +91,7 @@ export default function AnalyticsPanel() {
             <div className="flex-1">
               <p className="text-sm font-medium">Policy Violations</p>
               <p className="text-xs text-muted-foreground">
-                73% reduction since PulseTime deployment
+                {metrics.trends.policyViolations.reduction}
               </p>
             </div>
           </div>
@@ -83,7 +100,7 @@ export default function AnalyticsPanel() {
             <div className="flex-1">
               <p className="text-sm font-medium">Employee Satisfaction</p>
               <p className="text-xs text-muted-foreground">
-                +18% (automated fair scheduling)
+                {metrics.trends.employeeSatisfaction.increase}
               </p>
             </div>
           </div>
@@ -101,19 +118,19 @@ export default function AnalyticsPanel() {
           <div className="p-3 bg-primary/10 border border-primary/20 rounded-md">
             <p className="text-sm font-medium text-primary mb-1">Recommended Action</p>
             <p className="text-xs text-muted-foreground">
-              Transfer 3 staff from CGC-007 to CGC-003 (busy day prediction)
+              {metrics.insights.recommendation}
             </p>
           </div>
           <div className="p-3 bg-muted/50 border border-border rounded-md">
             <p className="text-sm font-medium mb-1">Cost Optimization</p>
             <p className="text-xs text-muted-foreground">
-              Scheduling adjustments could save $12,400 this week
+              {metrics.insights.costOptimization}
             </p>
           </div>
           <div className="p-3 bg-muted/50 border border-border rounded-md">
             <p className="text-sm font-medium mb-1">Training Opportunity</p>
             <p className="text-xs text-muted-foreground">
-              5 locations ready for cross-training programs
+              {metrics.insights.trainingOpportunity}
             </p>
           </div>
         </CardContent>

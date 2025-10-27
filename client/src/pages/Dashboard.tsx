@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ExecutiveSummary from "@/components/ExecutiveSummary";
 import RegionalCard from "@/components/RegionalCard";
@@ -9,11 +10,15 @@ import LocationDetail from "@/components/LocationDetail";
 import AnalyticsPanel from "@/components/AnalyticsPanel";
 import { Button } from "@/components/ui/button";
 import { Moon, Sun } from "lucide-react";
+import type { RegionalSummary } from "@shared/schema";
 
 export default function Dashboard() {
-  //todo: remove mock functionality
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+
+  const { data: regions = [] } = useQuery<RegionalSummary[]>({
+    queryKey: ["/api/regions/summaries"],
+  });
 
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";
@@ -60,42 +65,18 @@ export default function Dashboard() {
 
           <TabsContent value="overview" className="space-y-4 mt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <RegionalCard
-                region="Northeast"
-                locationCount={12}
-                status="optimal"
-                laborCost="$54,200"
-                budgetPercent={92}
-                staffCount={364}
-                alerts="3 overtime risks"
-              />
-              <RegionalCard
-                region="Southeast"
-                locationCount={10}
-                status="warning"
-                laborCost="$48,750"
-                budgetPercent={96}
-                staffCount={298}
-                alerts="1 violation, 1 tardiness"
-              />
-              <RegionalCard
-                region="Midwest"
-                locationCount={8}
-                status="optimal"
-                laborCost="$38,900"
-                budgetPercent={89}
-                staffCount={267}
-                alerts="2 equipment checks"
-              />
-              <RegionalCard
-                region="West Coast"
-                locationCount={10}
-                status="optimal"
-                laborCost="$45,500"
-                budgetPercent={91}
-                staffCount={318}
-                alerts="1 maintenance scheduled"
-              />
+              {regions.map((region) => (
+                <RegionalCard
+                  key={region.region}
+                  region={region.region}
+                  locationCount={region.locationCount}
+                  status={region.status}
+                  laborCost={region.laborCost}
+                  budgetPercent={region.budgetPercent}
+                  staffCount={region.staffCount}
+                  alerts={region.alerts}
+                />
+              ))}
             </div>
 
             <PriorityAlerts />
@@ -104,42 +85,18 @@ export default function Dashboard() {
 
           <TabsContent value="regions" className="space-y-4 mt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <RegionalCard
-                region="Northeast"
-                locationCount={12}
-                status="optimal"
-                laborCost="$54,200"
-                budgetPercent={92}
-                staffCount={364}
-                alerts="3 overtime risks"
-              />
-              <RegionalCard
-                region="Southeast"
-                locationCount={10}
-                status="warning"
-                laborCost="$48,750"
-                budgetPercent={96}
-                staffCount={298}
-                alerts="1 violation, 1 tardiness"
-              />
-              <RegionalCard
-                region="Midwest"
-                locationCount={8}
-                status="optimal"
-                laborCost="$38,900"
-                budgetPercent={89}
-                staffCount={267}
-                alerts="2 equipment checks"
-              />
-              <RegionalCard
-                region="West Coast"
-                locationCount={10}
-                status="optimal"
-                laborCost="$45,500"
-                budgetPercent={91}
-                staffCount={318}
-                alerts="1 maintenance scheduled"
-              />
+              {regions.map((region) => (
+                <RegionalCard
+                  key={region.region}
+                  region={region.region}
+                  locationCount={region.locationCount}
+                  status={region.status}
+                  laborCost={region.laborCost}
+                  budgetPercent={region.budgetPercent}
+                  staffCount={region.staffCount}
+                  alerts={region.alerts}
+                />
+              ))}
             </div>
           </TabsContent>
 

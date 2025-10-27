@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Phone, FileText } from "lucide-react";
@@ -12,31 +13,25 @@ interface Alert {
 }
 
 export default function PriorityAlerts() {
-  //todo: remove mock functionality
-  const alerts: Alert[] = [
-    {
-      id: "1",
-      locationId: "CGC-003",
-      locationName: "Riverside Club",
-      severity: "critical",
-      issues: [
-        "3 policy violations active",
-        "2 overtime risks (kitchen)",
-      ],
-      manager: "Sarah Johnson",
-    },
-    {
-      id: "2",
-      locationId: "CGC-010",
-      locationName: "Mountain View Resort",
-      severity: "warning",
-      issues: [
-        "Approaching daily budget limit",
-        "1 employee tardiness pattern",
-      ],
-      manager: "Mike Chen",
-    },
-  ];
+  const { data: alerts = [], isLoading } = useQuery<Alert[]>({
+    queryKey: ["/api/alerts/priority"],
+  });
+
+  if (isLoading) {
+    return (
+      <Card data-testid="card-priority-alerts">
+        <CardHeader>
+          <CardTitle className="text-base font-medium flex items-center gap-2">
+            <AlertCircle className="h-4 w-4" />
+            Immediate Attention Required
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="animate-pulse h-32 bg-muted rounded-md" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card data-testid="card-priority-alerts">

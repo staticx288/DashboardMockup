@@ -1,9 +1,35 @@
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, DollarSign, Building2, Activity, AlertTriangle, Shield } from "lucide-react";
-import MetricCard from "./MetricCard";
+import { Users, Activity, AlertTriangle } from "lucide-react";
+import type { EnterpriseSummary as EnterpriseSummaryType } from "@shared/schema";
 
 export default function ExecutiveSummary() {
-  //todo: remove mock functionality
+  const { data: summary, isLoading } = useQuery<EnterpriseSummaryType>({
+    queryKey: ["/api/enterprise/summary"],
+  });
+
+  if (isLoading || !summary) {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Concert Golf Corporate Operations
+            </h1>
+            <p className="text-sm text-muted-foreground">Loading...</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <Card key={i} className="animate-pulse">
+              <CardContent className="p-6 h-40" />
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -12,7 +38,7 @@ export default function ExecutiveSummary() {
             Concert Golf Corporate Operations
           </h1>
           <p className="text-sm text-muted-foreground">
-            40 Locations • Live Dashboard • {new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })} EST
+            {summary.totalLocations} Locations • Live Dashboard • {new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })} EST
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -32,19 +58,19 @@ export default function ExecutiveSummary() {
           <CardContent className="space-y-2 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Employees</span>
-              <span className="font-semibold tabular-nums">1,247</span>
+              <span className="font-semibold tabular-nums">{summary.totalEmployees.toLocaleString()}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Labor Cost</span>
-              <span className="font-semibold tabular-nums">$187,350</span>
+              <span className="font-semibold tabular-nums">{summary.totalLaborCost}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Locations Optimal</span>
-              <span className="font-semibold tabular-nums">38</span>
+              <span className="font-semibold tabular-nums">{summary.locationsOptimal}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Need Attention</span>
-              <span className="font-semibold tabular-nums text-warning">2</span>
+              <span className="font-semibold tabular-nums text-warning">{summary.locationsAttention}</span>
             </div>
           </CardContent>
         </Card>
@@ -59,11 +85,11 @@ export default function ExecutiveSummary() {
           <CardContent className="space-y-2 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Locations Online</span>
-              <span className="font-semibold tabular-nums">40/40</span>
+              <span className="font-semibold tabular-nums">{summary.locationsOnline}/{summary.totalLocations}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Uptime</span>
-              <span className="font-semibold tabular-nums">99.2%</span>
+              <span className="font-semibold tabular-nums">{summary.uptime}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Sync Status</span>
@@ -86,19 +112,19 @@ export default function ExecutiveSummary() {
           <CardContent className="space-y-2 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Overtime Warnings</span>
-              <span className="font-semibold tabular-nums text-warning">12</span>
+              <span className="font-semibold tabular-nums text-warning">{summary.overtimeWarnings}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Policy Violations</span>
-              <span className="font-semibold tabular-nums text-danger">3</span>
+              <span className="font-semibold tabular-nums text-danger">{summary.policyViolations}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Attendance Issues</span>
-              <span className="font-semibold tabular-nums text-warning">2</span>
+              <span className="font-semibold tabular-nums text-warning">{summary.attendanceIssues}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Maintenance</span>
-              <span className="font-semibold tabular-nums">1</span>
+              <span className="font-semibold tabular-nums">{summary.maintenanceAlerts}</span>
             </div>
           </CardContent>
         </Card>
